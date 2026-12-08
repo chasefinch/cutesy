@@ -4,5 +4,5 @@ coverage==7.17.5
 pytest==9.2.0
 
 setuptools==84.2.1
-setuptools-rust==1.13.0
+setuptools-rust==1.14.0
 wheel==0.48.0
