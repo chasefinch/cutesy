@@ -48,6 +48,7 @@ class Rule(DataEnum):
         "F15",
         "F16",
         "F17",
+        "F18",
         # Encoding & language rules
         "E1",
         "E2",
@@ -118,6 +119,10 @@ Rule.F16 = Rule(
     structural=False,
 )
 Rule.F17 = Rule(message="Incorrect \u201c{attr}\u201d value formatting", structural=False)
+Rule.F18 = Rule(
+    message="Attribute \u201c{attr}\u201d contains a literal newline",
+    structural=True,
+)
 
 # Encoding & language rules
 Rule.E1 = Rule(message="Doctype not \u201chtml\u201d", structural=False)

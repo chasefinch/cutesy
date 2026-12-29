@@ -2,6 +2,8 @@
 
 """Test each rule."""
 
+import pytest
+
 from cutesy import HTMLLinter
 from cutesy.attribute_processors import reindent, whitespace
 from cutesy.attribute_processors.class_ordering import tailwind
@@ -262,6 +264,36 @@ class TestRules:
         """Test rule F17."""
         # F17: Incorrect attribute value formatting
         self.run_test('<div class="  test  class  ">content</div>', "F17")
+
+    @pytest.mark.parametrize(
+        "name",
+        ["title", "alt", "value", "placeholder", "data-note", "custom"],
+    )
+    def test_f18(self, name: str) -> None:
+        """Report a literal newline once, before reindenting the string."""
+        html = f'<div {name}="Hello\nworld"></div>\n'
+        _, errors = self.checking_linter.lint(html)
+        assert [str(error.rule) for error in errors].count("F18") == 1
+
+        with pytest.raises(StructuralError) as problem:
+            self.fixing_linter.lint(html)
+        assert str(problem.value.errors[0].rule) == "F18"
+
+    @pytest.mark.parametrize(
+        "name",
+        ["class", "rel", "srcset", "style", "onclick", "x-data", "[text]", "data-amp-bind-text"],
+    )
+    def test_f18_allows_lists_and_code(self, name: str) -> None:
+        """Line breaks may separate tokens or appear inside embedded code."""
+        _, errors = self.checking_linter.lint(f'<div {name}="one\ntwo"></div>\n')
+        assert "F18" not in [str(error.rule) for error in errors]
+
+    def test_f18_allows_encoded_newlines(self) -> None:
+        """An encoded line break preserves the intended value."""
+        html = '<div title="Hello&#10;world"></div>\n'
+        result, errors = self.fixing_linter.lint(html)
+        assert result == html
+        assert "F18" not in [str(error.rule) for error in errors]
 
     def test_e1(self) -> None:
         """Test rule E1."""

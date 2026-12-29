@@ -16,6 +16,8 @@ from ..rules import Rule
 from ..types import Error
 from . import BaseAttributeProcessor
 from .constants import (
+    ALPINE_CODE_PREFIXES,
+    AMP_CODE_PREFIXES,
     CODE_CONTENT_ATTRIBUTES,
     COMMA_SEPARATED_ATTRIBUTES,
     ENUMERATED_ATTRIBUTES,
@@ -28,6 +30,8 @@ from .whitespace import (
     collapse_whitespace_outside_strings,
     has_inner_raw_bounding_quote,
 )
+
+_STRIP_ATTRIBUTES = NUMERIC_ATTRIBUTES | ENUMERATED_ATTRIBUTES | PRESENCE_ATTRIBUTES
 
 # Attributes that are truly no-ops when empty and safe to remove.
 # Notably excludes sandbox="" (applies all iframe restrictions) and
@@ -82,6 +86,18 @@ class AttributeProcessor(BaseAttributeProcessor):
         cls._extra_code_names.update(names)
         cls._extra_code_prefixes.update(prefixes)
 
+    @classmethod
+    def has_meaningful_whitespace(cls, attr_name: str) -> bool:
+        """Treat unknown attributes as strings to preserve their spacing."""
+        name = attr_name.lower()
+        return (
+            name not in TOKEN_ATTRIBUTES
+            and name not in COMMA_SEPARATED_ATTRIBUTES
+            and name not in _STRIP_ATTRIBUTES
+            and not cls._is_code_content(name)
+            and not name.startswith((*ALPINE_CODE_PREFIXES, *AMP_CODE_PREFIXES))
+        )
+
     def process(
         self,
         attr_name: str,
@@ -105,16 +121,7 @@ class AttributeProcessor(BaseAttributeProcessor):
         is_token = attr_name in TOKEN_ATTRIBUTES
         is_comma = not is_token and attr_name in COMMA_SEPARATED_ATTRIBUTES
         is_code = not is_token and not is_comma and self._is_code_content(attr_name)
-        is_strip = (
-            not is_token
-            and not is_comma
-            and not is_code
-            and (
-                attr_name in NUMERIC_ATTRIBUTES
-                or attr_name in ENUMERATED_ATTRIBUTES
-                or attr_name in PRESENCE_ATTRIBUTES
-            )
-        )
+        is_strip = attr_name in _STRIP_ATTRIBUTES
 
         if not is_token and not is_comma and not is_code and not is_strip:
             return attr_body, self._errors
@@ -161,11 +168,12 @@ class AttributeProcessor(BaseAttributeProcessor):
         # is_strip
         return attr_body.strip(), self._errors
 
-    def _is_code_content(self, attr_name: str) -> bool:
+    @classmethod
+    def _is_code_content(cls, attr_name: str) -> bool:
         """Check if an attribute should get code-content processing."""
-        if attr_name in CODE_CONTENT_ATTRIBUTES or attr_name in self._extra_code_names:
+        if attr_name in CODE_CONTENT_ATTRIBUTES or attr_name in cls._extra_code_names:
             return True
-        all_prefixes = (*JS_ATTRIBUTE_PREFIXES, *self._extra_code_prefixes)
+        all_prefixes = (*JS_ATTRIBUTE_PREFIXES, *cls._extra_code_prefixes)
         return any(attr_name.startswith(prefix) for prefix in all_prefixes)
 
     def _process_token(

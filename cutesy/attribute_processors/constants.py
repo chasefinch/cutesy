@@ -72,6 +72,9 @@ URI_ATTRIBUTES = frozenset(
 
 JS_ATTRIBUTE_PREFIXES = frozenset(("on",))
 
+ALPINE_CODE_PREFIXES = ("x-", "@", ":")
+AMP_CODE_PREFIXES = ("[", "data-amp-bind-")
+
 CODE_CONTENT_ATTRIBUTES = frozenset(("style",))
 
 COMMA_SEPARATED_ATTRIBUTES = frozenset(

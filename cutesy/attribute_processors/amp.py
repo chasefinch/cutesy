@@ -26,9 +26,9 @@ no value, so the processor is never called for them.
 from ..preprocessors import BasePreprocessor
 from ..types import Error
 from .attributes import AttributeProcessor as _Base
+from .constants import AMP_CODE_PREFIXES
 from .whitespace import has_inner_raw_bounding_quote
 
-_CODE_PREFIXES = ("[", "data-amp-bind-")
 _STRIP_NAMES = frozenset(("layout",))
 
 
@@ -56,7 +56,7 @@ class AttributeProcessor(_Base):
         solo: bool = False,
     ) -> tuple[str | None, list[Error]]:
         """Process AMP attributes; pass others through."""
-        is_code = any(attr_name.startswith(prefix) for prefix in _CODE_PREFIXES)
+        is_code = attr_name.startswith(AMP_CODE_PREFIXES)
         is_strip = attr_name in _STRIP_NAMES
 
         if not is_code and not is_strip:

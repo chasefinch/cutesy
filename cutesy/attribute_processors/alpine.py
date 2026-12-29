@@ -22,9 +22,8 @@ whitespace collapsing is harmless.
 from ..preprocessors import BasePreprocessor
 from ..types import Error
 from .attributes import AttributeProcessor as _Base
+from .constants import ALPINE_CODE_PREFIXES
 from .whitespace import has_inner_raw_bounding_quote
-
-_CODE_PREFIXES = ("x-", "@", ":")
 
 
 class AttributeProcessor(_Base):
@@ -51,7 +50,7 @@ class AttributeProcessor(_Base):
         solo: bool = False,
     ) -> tuple[str | None, list[Error]]:
         """Process Alpine.js attributes; pass others through."""
-        if not any(attr_name.startswith(prefix) for prefix in _CODE_PREFIXES):
+        if not attr_name.startswith(ALPINE_CODE_PREFIXES):
             return attr_body, []
 
         self._errors: list[Error] = []

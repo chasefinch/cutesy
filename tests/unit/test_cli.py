@@ -538,6 +538,18 @@ class TestErrorOutputFormatting:
             # Should show fix mode output with singular file
             assert "Fixed" in result.output or result.exit_code == 0
 
+    def test_f18_leaves_file_unchanged(self, tmp_path: Path) -> None:
+        """An unsafe string must prevent even unrelated fixes in the file."""
+        html_file = tmp_path / "example.html"
+        html = "<DIV title='Hello\nworld'></DIV>\n"
+        html_file.write_text(html)
+
+        result = CliRunner().invoke(main, ["--fix", str(html_file)])
+
+        assert result.exit_code == 1
+        assert "F18" in result.output
+        assert html_file.read_text() == html
+
     def test_error_output_with_fix_mode_no_files_modified(self) -> None:
         """Test error output when fix mode finds errors but can't fix them."""
         runner = CliRunner()
