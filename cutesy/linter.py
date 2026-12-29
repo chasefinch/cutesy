@@ -9,7 +9,7 @@ from enum import Enum, auto
 from html.parser import HTMLParser
 from typing import Any, Final, Literal, NamedTuple, Never, TypeGuard
 
-from .attribute_processors import BaseAttributeProcessor
+from .attribute_processors import BaseAttributeProcessor, attributes
 from .foreign_content import (
     FOREIGN_CONTENT_ELEMENTS,
     get_correct_attr_name,
@@ -1131,6 +1131,14 @@ class HTMLLinter(HTMLParser):
                     self._handle_error("F10", attr=attrname)
             elif not self.fix:
                 self._handle_error("F9", attr=attrname)
+
+            # Check the source once, before either pass can reindent it.
+            if (
+                attrvalue is not None
+                and ("\n" in attrvalue or "\r" in attrvalue)
+                and attributes.AttributeProcessor.has_meaningful_whitespace(attrname)
+            ):
+                self._handle_error("F18", attr=attrname)
 
             attrs.append((attrname, attrvalue))
             cursor2 = match.end()

@@ -23,7 +23,7 @@ Cutesy is a linter and formatter for HTML that enforces consistent code style an
 | **T** | Temporary preprocessing (internal) | T1 |
 | **P** | Template language processing | P1-P6 |
 | **D** | Document structure & validity | D1-D10 |
-| **F** | Formatting & style | F1-F17 |
+| **F** | Formatting & style | F1-F18 |
 | **E** | Encoding & HTML5 compliance | E1-E4 |
 
 ### Rule Attributes
@@ -696,6 +696,30 @@ Tags with many attributes should start on a new line.
 
 </details>
 
+<details>
+<summary><strong>F18: Literal newline in a string attribute</strong></summary>
+
+**Fixable:** No | **Structural:** Yes
+
+Reindenting a string such as `title`, `alt`, `value`, `placeholder`, or a custom
+`data-*` value can change its contents. Cutesy leaves the file unchanged in
+`--fix` mode. Remove the newline or write `&#10;` to keep a line break in the
+value. Token lists such as `class` and `rel` and code such as `style` and
+`onclick` can still span lines.
+
+**❌ Problem:**
+```html
+<div title="Hello
+world"></div>
+```
+
+**✅ Fixed:**
+```html
+<div title="Hello&#10;world"></div>
+```
+
+</details>
+
 ---
 
 ## Encoding & Language Rules (E)
@@ -816,6 +840,7 @@ Only HTML5 doctype is supported.
 | F15 | Attributes should not wrap | ✅ | ✅ | Format |
 | F16 | Unescaped quotes in attributes | ❌ | ❌ | Format |
 | F17 | Attribute value formatting | ✅ | ❌ | Format |
+| F18 | Literal newline in a string attribute | ❌ | ✅ | Format |
 | E1 | Non-HTML5 doctype | ❌ | ❌ | Encoding |
 | E2 | Unescaped ampersand | ❌ | ❌ | Encoding |
 | E3 | Unescaped left angle bracket | ❌ | ❌ | Encoding |
