@@ -543,7 +543,7 @@ class TestHTMLLinter:
 
     def test_attribute_quotes_around_literal_double_quotes(self) -> None:
         """F10 should escape literal quotes once and leave entities alone."""
-        html = """<div title='Say "hi" &amp; &quot;bye&quot;'></div>"""
+        html = "<div title='Say \"hi\" &amp; &quot;bye&quot;'></div>"
         expected = '<div title="Say &quot;hi&quot; &amp; &quot;bye&quot;"></div>'
         unchanged, errors = HTMLLinter().lint(html)
         assert unchanged == html
@@ -553,7 +553,7 @@ class TestHTMLLinter:
 
     def test_attribute_quotes_around_json(self) -> None:
         """Preserve a quoted JSON string when converting its delimiters."""
-        html = """<div data-config='{"name": "two  words"}'></div>"""
+        html = '<div data-config=\'{"name": "two  words"}\'></div>'
         expected = '<div data-config="{&quot;name&quot;: &quot;two  words&quot;}"></div>'
         assert HTMLLinter(fix=True).lint(html) == (expected, [])
 

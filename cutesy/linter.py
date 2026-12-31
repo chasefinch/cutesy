@@ -1604,11 +1604,12 @@ class HTMLLinter(HTMLParser):
                         continue
                     if processed_value is None:
                         processed_value = value
+                    output_quote = quote_char
                     if quote_char == "'" and self.fix and not self.is_rule_ignored("F10"):
-                        # Keep raw quotes available to processors that parse strings.
+                        # Let processors parse raw quotes before escaping.
                         processed_value = processed_value.replace('"', "&quot;")
-                        quote_char = '"'
-                    attr_string = f"{attr_string}={quote_char}{processed_value}{quote_char}"
+                        output_quote = '"'
+                    attr_string = f"{attr_string}={output_quote}{processed_value}{output_quote}"
                 attr_keys_and_groups.append((name, [*pending_comments, attr_string]))
                 pending_comments = []
 
