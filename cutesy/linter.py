@@ -1127,7 +1127,7 @@ class HTMLLinter(HTMLParser):
                 attrvalue = attrvalue[1:-1]
             elif attrvalue[:1] == "'" == attrvalue[-1:]:
                 attrvalue = attrvalue[1:-1]
-                if '"' not in attrvalue and not self.fix:
+                if not self.fix:
                     self._handle_error("F10", attr=attrname)
             elif not self.fix:
                 self._handle_error("F9", attr=attrname)
@@ -1604,7 +1604,12 @@ class HTMLLinter(HTMLParser):
                         continue
                     if processed_value is None:
                         processed_value = value
-                    attr_string = f"{attr_string}={quote_char}{processed_value}{quote_char}"
+                    output_quote = quote_char
+                    if quote_char == "'" and self.fix and not self.is_rule_ignored("F10"):
+                        # Let processors parse raw quotes before escaping.
+                        processed_value = processed_value.replace('"', "&quot;")
+                        output_quote = '"'
+                    attr_string = f"{attr_string}={output_quote}{processed_value}{output_quote}"
                 attr_keys_and_groups.append((name, [*pending_comments, attr_string]))
                 pending_comments = []
 
